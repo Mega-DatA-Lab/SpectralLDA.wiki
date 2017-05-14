@@ -16,24 +16,27 @@ wiki_dictionary = gensim.corpora.Dictionary.load_from_text('wiki_dictionary.txt'
 wiki = gensim.corpora.WikiCorpus('enwiki-20170420-pages-articles.xml.bz2', processes=2, dictionary=wiki_dictionary)
 ```
 
-We could use the following function to dump the Bag-of-Words of each documents in a series of `.txt.gz` files. Each line of the uncompressed text files represent one document, with only lower-case words separated by space. The punctuations are removed.
+We could use `corpuses/dump_bow.py` to dump the Bag-of-Words of each documents in a series of `.txt.gz` files. Each line of the uncompressed text files represent one document, with only lower-case words separated by space. The punctuations are removed. Its usage is
 
-```python
-import gzip
+```
+usage: dump_bow.py [-h] [-j JOBS] [-p PARTITION_SIZE] [-l LIMIT]
+                   [-o OUTPUT_PREFIX]
+                   wikidump dictionary
 
-def dump_bow(corpus, partition_size=5000, limit=200):
-    c = 0
-    buf = ''
-    for bow in corpus.get_texts():
-        text = ' '.join([byte_array.decode('utf-8') for byte_array in bow])
-        buf += text + '\n'
-        c += 1
-        if c % partition_size == 0:
-            fname = 'dump-{:06d}.txt.gz'.format(c // partition_size)
-            with gzip.open(fname, 'wt') as partition_file:
-                partition_file.write(buf)
-            buf = ''
+Dump bag-of-words in .txt.gz files
 
-        if limit is not None and c >= limit:
-            break
+positional arguments:
+  wikidump              xxx-pages-articles.xml.bz2 wiki dump file
+  dictionary            gensim dictionary .txt file
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -j JOBS, --jobs JOBS  Number of parallel jobs, default: 2
+  -p PARTITION_SIZE, --partition-size PARTITION_SIZE
+                        Number of documents in each .txt.gz file, default: 50
+  -l LIMIT, --limit LIMIT
+                        Total number of documents to dump, -1 for no limit,
+                        default: 200
+  -o OUTPUT_PREFIX, --output-prefix OUTPUT_PREFIX
+                        Prefix of dump .txt.gz files, default: dump
 ```
